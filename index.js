@@ -21,3 +21,18 @@ app.command("/kat-ping", async ({command,ack,respond}) => {
     await app.start();
     console.log("bot is running!");
 })();
+
+app.command("/kat-help", async ({ ack, respond }) => {
+    await ack();
+    await respond({
+        text:
+        `Available Commands:
+        /kat-list - Shows this list
+        /kat-ping - Check bot latency
+        /kat-meme - Gives a random meme
+        /kat-truthordare - Give a random truth or dare
+        /kat-roast - Give a random roast
+        /kat-ask <question> - Ask any quetion
+        /kat-8ball - Ask question for yes or no answer`
+    })
+})
