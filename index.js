@@ -19,7 +19,7 @@ app.command("/kat-help", async ({ ack, respond }) => {
         /kat-help - Shows this list
         /kat-ping - Check bot latency
         /kat-meme - Gives a random meme
-        /kat-truthordare - Give a random truth or dare
+        /kat-truthordare <truth/dare>- Give a random truth or dare
         /kat-roast - Give a random roast
         /kat-ask <question> - Ask any quetion
         /kat-8ball - Ask question for yes a random answer`
@@ -57,6 +57,40 @@ app.command("/kat-meme", async ({ ack, respond}) => {
    } catch (err) {
     await respond({ text: "Failed to fetch meme"})
    }
+});
+
+app.command("/kat-truthordare", async ({ ack,respond, command}) => {
+    await ack();
+
+    try {
+        const truthUrl = "https://api.truthordarebot.xyz/v1/truth?rating=pg";
+
+        const dareUrl = "https://api.truthordarebot.xyz/v1/dare?rating=pg";
+
+        let choice = command.text.toLowerCase().trim();
+        let url;
+
+        if(choice === "truth") {
+            url = truthUrl;
+        } else if (choice === "dare") {
+            url = dareUrl;
+        } else {
+            //No choice picked
+            const urls = [truthUrl, dareUrl];
+            url = urls [Math.floor(Math.random() * urls.length)];
+            choice = url === truthUrl ? "truth" : "dare";
+        }
+
+        const response = await axios.get(url);
+
+        const emoji =choice === "truth" ? "😰" : "🙃";
+        await respond({
+            response_type: "in_channel",
+            text: `${emoji} *${choice.toUpperCase()}:* ${response.data.question}`
+        });
+    } catch (err) {
+        await respond({ text:"Failed to fetch truth or dare"});
+    }
 });
 
 (async () => {
