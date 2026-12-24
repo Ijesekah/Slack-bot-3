@@ -40,6 +40,7 @@ app.command("/kat-meme", async ({ ack, respond}) => {
         const response = await axios.get("https://meme-api.com/gimme");
 
         await respond({
+           // response_type: "in_channel",
             text: response.data.title,
             blocks: [
                 {
