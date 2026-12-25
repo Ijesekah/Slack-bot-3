@@ -154,13 +154,66 @@ app.command("/kat-8ball", async ({ ack, respond, command}) => {
 
 const polls =new Map();
 
-App.command("/kat-poll", async ({ ack, respond, command, client}) => {
+app.command("/kat-poll", async ({ ack, respond, command, client}) => {
     await ack();
 
     const parts = command.text.split("|").map(p => p.trim());
-    const question =parts
+    const question = parts[0];
+    const options = parts.slice(1);
 
-})
+    if (!question || options.length < 2) {
+        await respond({
+                text: " Use like `/kat-poll Best subject? | Maths | English | Biology`"
+            });
+            return;
+        }
+
+        const result = await client.chat.postMessage({
+            channel: command.channel_id,
+            text: `📊 ${question}`,
+            blocks: buildPollBlocks(question, options, {})
+        });
+        polls.set(result.ts, { question, options, votes: {}});
+        });
+
+        function buildPollBlocks(question, options, votes) {
+            const counts = options.map((_, i) =>
+            Object.values(votes).filter(v => v === i).length);
+
+            return [
+                {
+                    type: "section",
+                    text: { type: "mrkdwn", text: `📊 *${question}*`}
+                },
+                {
+                    type: "actions",
+                    elements: options.map((option, i) => ({
+                        type: "button",
+                        text: { type: "plain_text", text:`${option} - ${counts[i]}`},
+                        action_id: `poll_vote_${i}`,
+                        value: String(i)
+                    }))
+                }
+            ];
+        }
+
+        app.action(/^poll_vote_\d+$/, async ({ ack, body, respond }) => {
+            await ack();
+            console.log("BUTTON CLICKED")
+
+
+            const poll = polls.get(body.message.ts);
+            if (!poll) return;
+
+            const choice = Number(body.actions[0].value);
+            poll.votes[body.user.id] = choice;
+
+            await respond({
+                replace_original: true,
+                text: `📊 ${poll.question}`,
+                blocks: buildPollBlocks(poll.question, poll.options, poll.votes)
+            });
+});
 (async () => {
     await app.start();
     console.log("bot is running!");
