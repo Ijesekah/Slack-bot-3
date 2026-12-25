@@ -20,9 +20,9 @@ app.command("/kat-help", async ({ ack, respond }) => {
         /kat-ping - Check bot latency
         /kat-meme - Gives a random meme
         /kat-truthordare <truth/dare>- Give a random truth or dare
-        /kat-roast - Give a random roast
+        /kat-roast <@friend>- Give a random roast
         /kat-ask <question> - Ask any quetion
-        /kat-8ball - Ask question for yes a random answer`
+        /kat-8ball <question>- Ask question for yes a random answer`
     })
 })
 
@@ -97,13 +97,13 @@ app.command("/kat-roast", async ({ ack, respond,command}) => {
     await ack();
 
     try{
-        const target = command.text.trim() || `<@{command.user_id}`;
+        const target = command.text.trim() || `<@{command.user_id}>`;
 
         const response = await axios.get("https://insult.mattbas.org/api/insult.json");
 
         await respond({
             response_type: "in_channel",
-            text: `🔥 ${target}, ${response.data.insult}`
+            text: `${target}, ${response.data.insult}`
         });
     } catch (err) {
         console.error(err);
@@ -113,6 +113,44 @@ app.command("/kat-roast", async ({ ack, respond,command}) => {
     }
 });
 
+app.command("/kat-8ball", async ({ ack, respond, command}) => {
+    await ack();
+
+    const question = command.text.trim();
+
+    if (!question) {
+        await respond({
+            text: "Ask like `/kat-ball will I pass my exam?"
+        });
+        return;
+    }
+
+    const answers = [
+        "Yes definately",
+        "It's certain",
+        "Without a doubt",
+        "Most likely",
+        "Signs point to yes",
+        "The stars says no",
+        "Very doubtful",
+        "100% yes",
+        "Don't count on it",
+        "Outlook not so good",
+        "My reply is no",
+        "Nahhh",
+        "Cannot predict now",
+        "Ask again later",
+        "Reply hazy, try again",
+        "Most likely",
+    ];
+
+    const answer = answers[Math.floor(Math.random() *  answers.length)];
+
+    await respond({
+            response_type: "in_channel",
+            text: `🎱 *Question:* ${question}\n*Answer:*  ${answer}`
+    });
+});
 (async () => {
     await app.start();
     console.log("bot is running!");
