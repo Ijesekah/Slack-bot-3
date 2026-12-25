@@ -40,7 +40,7 @@ app.command("/kat-meme", async ({ ack, respond}) => {
         const response = await axios.get("https://meme-api.com/gimme");
 
         await respond({
-           // response_type: "in_channel",
+            response_type: "in_channel",
             text: response.data.title,
             blocks: [
                 {
@@ -83,13 +83,33 @@ app.command("/kat-truthordare", async ({ ack,respond, command}) => {
 
         const response = await axios.get(url);
 
-        const emoji =choice === "truth" ? "😰" : "🙃";
+        const emoji =choice === "truth" ? "🙃" : "😰";
         await respond({
             response_type: "in_channel",
             text: `${emoji} *${choice.toUpperCase()}:* ${response.data.question}`
         });
     } catch (err) {
         await respond({ text:"Failed to fetch truth or dare"});
+    }
+});
+
+app.command("/kat-roast", async ({ ack, respond,command}) => {
+    await ack();
+
+    try{
+        const target = command.text.trim() || `<@{command.user_id}`;
+
+        const response = await axios.get("https://insult.mattbas.org/api/insult.json");
+
+        await respond({
+            response_type: "in_channel",
+            text: `🔥 ${target}, ${response.data.insult}`
+        });
+    } catch (err) {
+        console.error(err);
+        await respond({
+            text :"Failed to fetch roast"
+        });
     }
 });
 
