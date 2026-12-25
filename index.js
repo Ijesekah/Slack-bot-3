@@ -21,8 +21,8 @@ app.command("/kat-help", async ({ ack, respond }) => {
         /kat-meme - Gives a random meme
         /kat-truthordare <truth/dare>- Give a random truth or dare
         /kat-roast <@friend>- Give a random roast
-        /kat-ask <question> - Ask any quetion
-        /kat-8ball <question>- Ask question for yes a random answer`
+        /kat-poll - Use for voting
+        /kat-8ball <question>- Gives a random yes or no answer`
     })
 })
 
@@ -151,6 +151,16 @@ app.command("/kat-8ball", async ({ ack, respond, command}) => {
             text: `🎱 *Question:* ${question}\n*Answer:*  ${answer}`
     });
 });
+
+const polls =new Map();
+
+App.command("/kat-poll", async ({ ack, respond, command, client}) => {
+    await ack();
+
+    const parts = command.text.split("|").map(p => p.trim());
+    const question =parts
+
+})
 (async () => {
     await app.start();
     console.log("bot is running!");
